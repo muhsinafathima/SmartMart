@@ -8,7 +8,7 @@ Requirements:
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox
 import mysql.connector as ms
 import datetime
 import random
@@ -456,7 +456,7 @@ class ShopApp(tk.Tk):
             return
         item = self.messages_tree.item(sel[0])['values']
         mid = item[0]
-        reply = simpledialog.askstring("Reply", "Reply message:")
+        reply = self.ask_string("Reply", "Reply message:")
         if reply is None:
             return
         cur.execute("UPDATE messages SET reply=%s WHERE id=%s", (reply, mid))
@@ -752,6 +752,126 @@ class ShopApp(tk.Tk):
         self.nb.tab(self.tab_customer, state="disabled")
         self.nb.select(self.tab_login)
 
+    def ask_input(self, title, prompt, kind="string", initialvalue="", minvalue=None, maxvalue=None):
+        """Cross-platform replacement for tkinter.simpledialog prompts."""
+        dlg = tk.Toplevel(self)
+        dlg.title(title)
+        dlg.resizable(False, False)
+        dlg.transient(self)
+        dlg.grab_set()
+        result = {"value": None}
+
+        ttk.Label(dlg, text=prompt, font=(None, 11), wraplength=360).pack(
+            padx=20, pady=(18, 8)
+        )
+        entry = ttk.Entry(dlg, width=38)
+        entry.pack(padx=20, pady=5)
+        if initialvalue is not None:
+            entry.insert(0, str(initialvalue))
+
+        def submit():
+            raw = entry.get()
+            try:
+                if kind == "integer":
+                    value = int(raw)
+                elif kind == "float":
+                    value = float(raw)
+                else:
+                    value = raw
+                if kind in ("integer", "float"):
+                    if minvalue is not None and value < minvalue:
+                        raise ValueError
+                    if maxvalue is not None and value > maxvalue:
+                        raise ValueError
+            except ValueError:
+                limits = ""
+                if minvalue is not None and maxvalue is not None:
+                    limits = f" Enter a value from {minvalue} to {maxvalue}."
+                elif minvalue is not None:
+                    limits = f" Enter a value of at least {minvalue}."
+                elif maxvalue is not None:
+                    limits = f" Enter a value no greater than {maxvalue}."
+                messagebox.showwarning("Invalid Input", "Please enter a valid value." + limits, parent=dlg)
+                entry.focus_set()
+                entry.selection_range(0, tk.END)
+                return
+            result["value"] = value
+            dlg.destroy()
+
+        def cancel():
+            dlg.destroy()
+
+        buttons = ttk.Frame(dlg)
+        buttons.pack(pady=14)
+        ttk.Button(buttons, text="OK", command=submit).pack(side=tk.LEFT, padx=5)
+        ttk.Button(buttons, text="Cancel", command=cancel).pack(side=tk.LEFT, padx=5)
+        dlg.bind("<Return>", lambda event: submit())
+        dlg.bind("<Escape>", lambda event: cancel())
+        dlg.protocol("WM_DELETE_WINDOW", cancel)
+        entry.focus_set()
+        self.wait_window(dlg)
+        return result["value"]
+
+    def ask_string(self, title, prompt, initialvalue=""):
+        return self.ask_input(title, prompt, "string", initialvalue)
+
+    def ask_integer(self, title, prompt, initialvalue=None, minvalue=None, maxvalue=None):
+        return self.ask_input(title, prompt, "integer", "" if initialvalue is None else initialvalue, minvalue, maxvalue)
+
+    def ask_float(self, title, prompt, initialvalue=None, minvalue=None, maxvalue=None):
+        return self.ask_input(title, prompt, "float", "" if initialvalue is None else initialvalue, minvalue, maxvalue)
+
+    def ask_quantity(self):
+        dlg = tk.Toplevel(self)
+        dlg.title("Enter Quantity")
+        dlg.resizable(False, False)
+        dlg.transient(self)
+        dlg.grab_set()
+
+        result = {"value": None}
+
+        ttk.Label(dlg, text="Enter quantity:", font=(None, 11)).pack(
+            padx=20, pady=(20, 8)
+        )
+
+        entry = ttk.Entry(dlg, width=15)
+        entry.pack(padx=20, pady=5)
+        entry.insert(0, "1")
+
+        def submit():
+            try:
+                qty = int(entry.get())
+                if qty < 1:
+                    raise ValueError
+            except ValueError:
+                messagebox.showwarning(
+                    "Invalid Quantity",
+                    "Please enter a whole number greater than zero.",
+                    parent=dlg
+                )
+                entry.focus_set()
+                entry.selection_range(0, tk.END)
+                return
+
+            result["value"] = qty
+            dlg.destroy()
+
+        def cancel():
+            dlg.destroy()
+
+        buttons = ttk.Frame(dlg)
+        buttons.pack(pady=15)
+        ttk.Button(buttons, text="Add", command=submit).pack(side=tk.LEFT, padx=5)
+        ttk.Button(buttons, text="Cancel", command=cancel).pack(side=tk.LEFT, padx=5)
+
+        dlg.bind("<Return>", lambda event: submit())
+        dlg.bind("<Escape>", lambda event: cancel())
+        dlg.protocol("WM_DELETE_WINDOW", cancel)
+
+        entry.focus_set()
+        self.wait_window(dlg)
+        return result["value"]
+
     def gui_add_to_cart(self):
         if not self.logged_in_customer:
             messagebox.showwarning("Login", "Please login as customer")
@@ -762,7 +882,7 @@ class ShopApp(tk.Tk):
             return
         item = self.cust_products_tree.item(sel[0])['values']
         pid = item[0]
-        qty = simpledialog.askinteger("Quantity", "Enter quantity:", minvalue=1)
+        qty = self.ask_quantity()
         if qty is None:
             return
         # check stock
@@ -814,7 +934,7 @@ class ShopApp(tk.Tk):
             commit()
             messagebox.showinfo("Pending Discount Applied", f"{discount_percent}% OFF (-\u20b9{discount_amount:.2f})")
         # ask for code
-        code = simpledialog.askstring("Discount code", "Enter discount code (or leave blank):")
+        code = self.ask_string("Discount code", "Enter discount code (or leave blank):")
         if not code:
             return total
         cur.execute("SELECT discount FROM discounts WHERE code=%s", (code,))
@@ -889,7 +1009,7 @@ VALUES (%s,%s,%s)""", (self.logged_in_customer, new_total, datetime.datetime.now
         if not self.logged_in_customer:
             messagebox.showwarning("Login", "Please login as customer")
             return
-        msg = simpledialog.askstring("Message", "Enter message to owner:")
+        msg = self.ask_string("Message", "Enter message to owner:")
         if not msg:
             return
         cur.execute("INSERT INTO messages (customer, message) VALUES (%s,%s)", (self.logged_in_customer, msg))
@@ -923,14 +1043,14 @@ VALUES (%s,%s,%s)""", (self.logged_in_customer, new_total, datetime.datetime.now
         self.cust_nb.select(self.cust_history_tab)
 
     def gui_search_products(self):
-        choice = simpledialog.askstring("Search", "Search by (name/price):").lower()
+        choice = (self.ask_string("Search", "Search by (name/price):") or "").lower()
         if choice == 'name':
-            keyword = simpledialog.askstring("Name", "Enter product name:")
+            keyword = self.ask_string("Name", "Enter product name:")
             cur.execute("SELECT * FROM products WHERE name LIKE %s", ("%" + keyword + "%",))
             rows = cur.fetchall()
         elif choice == 'price':
-            mn = simpledialog.askfloat("Min", "Min price:")
-            mx = simpledialog.askfloat("Max", "Max price:")
+            mn = self.ask_float("Min", "Min price:")
+            mx = self.ask_float("Max", "Max price:")
             cur.execute("SELECT * FROM products WHERE price BETWEEN %s AND %s", (mn, mx))
             rows = cur.fetchall()
         else:
@@ -964,8 +1084,8 @@ IN (SELECT id FROM orders WHERE customer=%s)""", (pid, self.logged_in_customer))
         if not cur.fetchone():
             messagebox.showwarning("Not eligible", "You have not ordered this item before")
             return
-        rating = simpledialog.askinteger("Rating", "Enter rating (1-5):", minvalue=1, maxvalue=5)
-        review = simpledialog.askstring("Review", "Enter optional review:")
+        rating = self.ask_integer("Rating", "Enter rating (1-5):", minvalue=1, maxvalue=5)
+        review = self.ask_string("Review", "Enter optional review:")
         cur.execute("""INSERT INTO reviews (product_id, customer, rating, review, review_date)
 VALUES (%s,%s,%s,%s,%s)""", (pid, self.logged_in_customer, rating, review, datetime.datetime.now()))
         commit()
@@ -997,7 +1117,7 @@ VALUES (%s,%s,%s,%s,%s)""", (pid, self.logged_in_customer, rating, review, datet
             return
         # show selection dialog
         options = [f"{r[0]}: \u20b9{r[1]} - {r[2]} - {r[3]}" for r in rows]
-        choice = simpledialog.askstring("Cancel Order", "Enter Order ID to cancel (see console/list):")
+        choice = self.ask_string("Cancel Order", "Enter Order ID to cancel (see console/list):")
         if not choice:
             return
         try:
