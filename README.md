@@ -38,6 +38,7 @@ SmartMart is a desktop application developed to manage basic supermarket operati
 ```text
 SmartMart/
 ├── SmartMart.py
+├── SmartMart_original.py
 ├── Database.sql
 ├── requirements.txt
 ├── README.md
@@ -48,7 +49,7 @@ SmartMart/
 
 ### Prerequisites
 
-- Python 3
+- Python 3.13 (tested version)
 - MySQL Server
 
 ### 1. Clone the repository
@@ -58,17 +59,26 @@ git clone https://github.com/muhsinafathima/SmartMart.git
 cd SmartMart
 ```
 
-### 2. Install dependencies
+### 2. Create and activate a virtual environment
+
+**macOS / Linux:**
 
 ```bash
-pip install -r requirements.txt
+python3.13 -m venv venv
+source venv/bin/activate
 ```
 
-### 3. Set up the database
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Set up the database
 
 Run `Database.sql` in MySQL to create the `shopdb` database and required tables.
 
-### 4. Configure the database password
+### 5. Configure the database password
 
 Set the `SMARTMART_DB_PASSWORD` environment variable.
 
@@ -78,11 +88,15 @@ Set the `SMARTMART_DB_PASSWORD` environment variable.
 export SMARTMART_DB_PASSWORD='your_mysql_password'
 ```
 
-### 5. Run the application
+### 6. Run the application
 
 ```bash
 python SmartMart.py
 ```
+
+## Compatibility
+
+The application uses custom Tkinter input dialogs to improve compatibility with macOS. The original version is retained separately as `SmartMart_original.py`.
 
 ## Notes
 
