@@ -44,6 +44,16 @@ SmartMart/
 ├── README.md
 └── .gitignore
 ```
+## Project Preview
+
+### Owner Dashboard
+
+![Owner Dashboard Preview](<SmarMart Preview/owner dashboard preview.gif>)
+
+### Customer Dashboard
+
+![Customer Dashboard Preview](<SmarMart Preview/customer dashboard preview.gif>)
+
 
 ## Setup
 
