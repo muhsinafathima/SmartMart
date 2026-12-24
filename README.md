@@ -48,12 +48,11 @@ SmartMart/
 
 ### Owner Dashboard
 
-![Owner Dashboard Preview](<SmarMart Preview/owner dashboard preview.gif>)
+![Owner Dashboard Preview](SmarMart%20Preview/owner%20dashboard%20preview.gif)
 
 ### Customer Dashboard
 
-![Customer Dashboard Preview](<SmarMart Preview/customer dashboard preview.gif>)
-
+![Customer Dashboard Preview](SmarMart%20Preview/customer%20dashboard%20preview.gif)
 
 ## Setup
 
